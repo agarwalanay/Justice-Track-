@@ -1,0 +1,298 @@
+html {
+  scroll-behavior: smooth;
+}
+/* General Styles */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #121212;
+  color: #e0e0e0;
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  text-decoration: none;
+}
+
+h2 {
+  color: #00bfae;
+}
+
+/* Header */
+.header {
+  position: relative;
+  background-color: #121212;
+}
+
+.banner {
+  position: relative;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.banner-image {
+  width: 100%;
+  height: auto;
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background-color: #1e1e1e; 
+  padding: 10px 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  left: 0;
+  z-index: 1;
+}
+
+.nav-link {
+  color: #00bfae;
+  font-size: 1.2rem;
+  font-weight: bold;
+  padding: 0.5rem 1rem;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
+}
+
+/* Services Section */
+.services-section {
+  padding: 2rem;
+  background-color: #1e1e1e;
+}
+
+.services-title {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.services-grid {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+
+.service-item {
+  background-color: #2c2c2c;
+  border-radius: 8px;
+  padding: 1rem;
+  width: 30%;
+  margin: 0.5rem;
+}
+
+.service-image {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.service-description {
+  margin-top: 0.5rem;
+  color: #b0b0b0;
+}
+
+/* Form Styles */
+.search-form {
+  background-color: #1e1e1e;
+  padding: 2rem;
+  border-radius: 8px;
+  max-width: 600px;
+  margin: auto;
+  color: #e0e0e0;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.form-input, .form-textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #333;
+  border-radius: 4px;
+  background-color: #333;
+  color: #e0e0e0;
+}
+
+.submit-button, .contact-button {
+  background-color: #00bfae;
+  color: #121212;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.submit-button:hover, .contact-button:hover {
+  background-color: #00a897;
+}
+
+.loading-text, .error-text {
+  text-align: center;
+  color: #ff0000;
+}
+
+/* Records Section */
+.records {
+  padding: 2rem;
+  background-color: #1e1e1e;
+  color: #e0e0e0;
+}
+
+.records-title {
+  text-align: center;
+}
+
+.court-image {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.records-list {
+  list-style-type: none;
+  padding: 0;
+}
+
+.record-item {
+  background-color: #2c2c2c;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+/* About Us Section */
+.about-us-section {
+  padding: 2rem;
+  background-color: #1e1e1e;
+  color: #e0e0e0;
+}
+
+.about-us-content {
+  display: flex;
+  align-items: center;
+}
+
+.about-us-image {
+  width: 40%;
+  border-radius: 8px;
+  margin-right: 1rem;
+}
+
+.about-us-text {
+  width: 60%;
+}
+
+/* Testimonials Section */
+.testimonials-section {
+  padding: 2rem;
+  background-color: #1e1e1e;
+  color: #e0e0e0;
+  position: relative;
+}
+
+.testimonials-title {
+  text-align: center;
+}
+
+.testimonial-container {
+  position: relative;
+  overflow: hidden; /* Hide overflow to only show the current slide */
+  padding: 0 3rem; /* Extra padding to avoid overlap */
+}
+
+.testimonial-slider {
+  display: flex;
+  transition: transform 0.5s ease; /* Smooth sliding effect */
+}
+
+.testimonial-slide {
+  flex: 1 0 100%;
+  box-sizing: border-box; /* Include padding in the width */
+}
+
+.testimonial-image {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.testimonial-text {
+  font-style: italic;
+}
+
+.testimonial-name {
+  font-weight: bold;
+}
+
+.testimonial-rating {
+  color: #f0a500;
+}
+
+/* Testimonial Buttons */
+.testimonial-button {
+  background-color: #00bfae;
+  color: #121212;
+  border: none;
+  padding: 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1.5rem;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10; /* Ensure buttons are above the content */
+}
+
+.testimonial-button.prev {
+  left: 20px; /* Increased space to avoid overlap */
+}
+
+.testimonial-button.next {
+  right: 20px; /* Increased space to avoid overlap */
+}
+
+.testimonial-button:hover {
+  background-color: #00a897;
+}
+
+
+/* Teams Section */
+.teams-section {
+  padding: 2rem;
+  background-color: #1e1e1e;
+  color: #e0e0e0;
+}
+
+.team-grid {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+
+.team-member {
+  background-color: #2c2c2c;
+  border-radius: 8px;
+  padding: 1rem;
+  width: 23%;
+  margin: 0.5rem;
+}
+
+.team-image {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.team-name {
+  font-weight: bold;
+}
+
+/* Contact Section */
+.contact-section {
+  padding: 2rem;
+  background-color: #1e1e1e;
+  color: #e0e0e0;
+}
