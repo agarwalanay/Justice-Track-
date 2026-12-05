@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import * as XLSX from 'xlsx';
 import './JusticeTrack.css';
 
 function JusticeTrack() {
@@ -11,6 +12,18 @@ function JusticeTrack() {
     name: '',
     email: '',
     message: ''
+  });
+
+  // Form modal state
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [verificationForm, setVerificationForm] = useState({
+    firstName: '',
+    lastName: '',
+    age: '',
+    dob: '',
+    permanentAddress: '',
+    idProof: '',
+    selfDeclaration: false
   });
 
   const testimonials = [
@@ -91,19 +104,40 @@ function JusticeTrack() {
       });
   };
 
+  const formatExcelDate = (value) => {
+    if (typeof value === 'number') {
+      const utcDays = Math.floor(value - 25569);
+      const date = new Date(utcDays * 86400 * 1000);
+      return date.toISOString().split('T')[0];
+    }
+    return String(value ?? '');
+  };
+
   const fetchCriminalRecords = async (id) => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        if (id === '12345') {
-          resolve([
-            { caseID: '001', offense: 'Theft', date: '2021-01-01' },
-            { caseID: '002', offense: 'Fraud', date: '2022-02-02' },
-          ]);
-        } else {
-          resolve([]);
-        }
-      }, 1000);
-    });
+    const response = await fetch('/Petty_Crime_Records_With_Personal_ID.xlsx');
+    if (!response.ok) {
+      throw new Error('Failed to load Excel file');
+    }
+
+    const arrayBuffer = await response.arrayBuffer();
+    const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+    const sheet = workbook.Sheets['Records'];
+    const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+    const query = id.trim();
+
+    return rows
+      .filter((row) => String(row['Personal ID']).trim() === query)
+      .map((row) => ({
+        personalID: String(row['Personal ID']),
+        caseID: String(row['Case ID']),
+        firstName: row['First Name'],
+        lastName: row['Last Name'],
+        offense: row['Offense'],
+        date: formatExcelDate(row['Date']),
+        fineINR: row['Fine (INR)'],
+        status: row['Status'],
+      }));
   };
 
   const handleScrollToSection = (sectionId) => {
@@ -116,6 +150,11 @@ function JusticeTrack() {
     setContactInfo({ name: '', email: '', message: '' });
   };
 
+  const handleOpenForm = (event) => {
+    event.preventDefault();
+    setIsFormOpen(true);
+  };
+
   return (
     <div className="justice-track">
       <header className="banner">
@@ -126,8 +165,185 @@ function JusticeTrack() {
           <a href="#testimonials-section" onClick={() => handleScrollToSection('testimonials-section')} className="nav-link">Testimonials</a>
           <a href="#teams-section" onClick={() => handleScrollToSection('teams-section')} className="nav-link">Teams</a>
           <a href="#contact-section" onClick={() => handleScrollToSection('contact-section')} className="nav-link">Contact</a>
+          <a href="#form-modal" onClick={handleOpenForm} className="nav-link">Form</a>
         </nav>
       </header>
+
+      {isFormOpen && (
+        <div
+          className="form-modal-overlay"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '16px'
+          }}
+        >
+          <div
+            className="form-modal-card"
+            style={{
+              backgroundColor: '#fff',
+              color: '#111',
+              width: '100%',
+              maxWidth: '540px',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              borderRadius: '8px',
+              padding: '24px',
+              boxShadow: '0 10px 30px rgba(0, 0, 0, 0.25)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h2 style={{ margin: 0 }}>Verification Form</h2>
+              <button
+                type="button"
+                onClick={() => setIsFormOpen(false)}
+                style={{ cursor: 'pointer', padding: '4px 10px' }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form
+              action="https://formsubmit.co/YOUR_EMAIL@gmail.com"
+              method="POST"
+              target="_blank"
+              className="verification-form"
+            >
+              <input
+                type="hidden"
+                name="_subject"
+                value={`JusticeTrack Verification Form - ${verificationForm.firstName} ${verificationForm.lastName}`}
+              />
+              <input type="hidden" name="_captcha" value="false" />
+
+              <div className="form-group" style={{ marginBottom: '12px' }}>
+                <label htmlFor="vf-firstName" className="form-label">First Name:</label>
+                <input
+                  type="text"
+                  id="vf-firstName"
+                  name="First Name"
+                  value={verificationForm.firstName}
+                  onChange={(e) => setVerificationForm({ ...verificationForm, firstName: e.target.value })}
+                  required
+                  className="form-input"
+                  style={{ width: '100%' }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '12px' }}>
+                <label htmlFor="vf-lastName" className="form-label">Last Name:</label>
+                <input
+                  type="text"
+                  id="vf-lastName"
+                  name="Last Name"
+                  value={verificationForm.lastName}
+                  onChange={(e) => setVerificationForm({ ...verificationForm, lastName: e.target.value })}
+                  required
+                  className="form-input"
+                  style={{ width: '100%' }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '12px' }}>
+                <label htmlFor="vf-age" className="form-label">Age:</label>
+                <input
+                  type="number"
+                  id="vf-age"
+                  name="Age"
+                  min="1"
+                  max="150"
+                  value={verificationForm.age}
+                  onChange={(e) => setVerificationForm({ ...verificationForm, age: e.target.value })}
+                  required
+                  className="form-input"
+                  style={{ width: '100%' }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '12px' }}>
+                <label htmlFor="vf-dob" className="form-label">Date of Birth (DOB):</label>
+                <input
+                  type="date"
+                  id="vf-dob"
+                  name="Date of Birth"
+                  value={verificationForm.dob}
+                  onChange={(e) => setVerificationForm({ ...verificationForm, dob: e.target.value })}
+                  required
+                  className="form-input"
+                  style={{ width: '100%' }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '12px' }}>
+                <label htmlFor="vf-address" className="form-label">Permanent Address (Will Verify):</label>
+                <textarea
+                  id="vf-address"
+                  name="Permanent Address (Will Verify)"
+                  value={verificationForm.permanentAddress}
+                  onChange={(e) => setVerificationForm({ ...verificationForm, permanentAddress: e.target.value })}
+                  required
+                  className="form-textarea"
+                  style={{ width: '100%' }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '12px' }}>
+                <label htmlFor="vf-idProof" className="form-label">ID Proof (Type & Number):</label>
+                <input
+                  type="text"
+                  id="vf-idProof"
+                  name="ID Proof"
+                  placeholder="e.g., Passport / National ID / License Number"
+                  value={verificationForm.idProof}
+                  onChange={(e) => setVerificationForm({ ...verificationForm, idProof: e.target.value })}
+                  required
+                  className="form-input"
+                  style={{ width: '100%' }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '16px' }}>
+                <label htmlFor="vf-declaration" style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    id="vf-declaration"
+                    name="Self Declaration"
+                    value="Agreed (Will Verify)"
+                    checked={verificationForm.selfDeclaration}
+                    onChange={(e) => setVerificationForm({ ...verificationForm, selfDeclaration: e.target.checked })}
+                    required
+                  />
+                  <span>
+                    <strong>Self Declaration:</strong> I declare that the details provided above are true and accurate, and I understand that information will be verified.
+                  </span>
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsFormOpen(false)}
+                  style={{ padding: '8px 14px', cursor: 'pointer' }}
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  className="submit-button"
+                  style={{ padding: '8px 16px', cursor: 'pointer' }}
+                >
+                  Submit Form
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <section id="services-section" className="services-section">
         <h2 className="services-title">Our Services</h2>
@@ -171,8 +387,13 @@ function JusticeTrack() {
             <ul className="records-list">
               {criminalRecords.map((record) => (
                 <li key={record.caseID} className="record-item">
+                  <strong>Personal ID:</strong> {record.personalID} <br />
+                  <strong>Case ID:</strong> {record.caseID} <br />
+                  <strong>Name:</strong> {record.firstName} {record.lastName} <br />
                   <strong>Offense:</strong> {record.offense} <br />
-                  <strong>Date:</strong> {record.date}
+                  <strong>Date:</strong> {record.date} <br />
+                  <strong>Fine (INR):</strong> {record.fineINR} <br />
+                  <strong>Status:</strong> {record.status}
                 </li>
               ))}
             </ul>
@@ -232,21 +453,13 @@ function JusticeTrack() {
             <p className="team-name">Ananya Tyagi</p>
             <p className="team-description">Specializes in forensic analysis.</p>
           </div>
-          <div className="team-member">
-            <img src="/images/Teams-2.jpeg" alt="Team Member 2" className="team-image" />
-            <p className="team-name">Anay Agarwal</p>
-            <p className="team-description">Expert in criminal investigations.</p>
-          </div>
+
           <div className="team-member">
             <img src="/images/Teams-3.jpeg" alt="Team Member 3" className="team-image" />
             <p className="team-name">Arpit Baliyan</p>
             <p className="team-description">Skilled in legal defense and prosecution.</p>
           </div>
-          <div className="team-member">
-            <img src="/images/Teams-4.jpg" alt="Team Member 4" className="team-image" />
-            <p className="team-name">Sargam Arora</p>
-            <p className="team-description">Specializes in cybercrime investigation.</p>
-          </div>
+
         </div>
       </section>
 
